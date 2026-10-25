@@ -1,15 +1,26 @@
+const CACHE_KEY_DATA = "saga_events_data";
+const CACHE_KEY_TIME = "saga_events_timestamp";
+const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour in milliseconds
+
 async function loadCampusGroupsEvents() {
     const ICAL_URL = "https://campusgroups.rit.edu/ics?uid=88ccd43f-8ad7-11f1-b16f-0affe24071ff&type=group&eid=eaceb4368ac24a017ae164d6753e18cd";
     const container = document.getElementById("events-feed");
 
     try {
-        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(ICAL_URL)}`;
-        const response = await fetch(proxyUrl);
+        let events = getCachedEvents();
 
-        if (!response.ok) throw new Error("Failed to fetch calendar feed");
-        const icsData = await response.text();
+        if (!events) {
+            // Cache expired or missing -> fetch fresh data from network
+            const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(ICAL_URL)}`;
+            const response = await fetch(proxyUrl);
 
-        const events = parseICS(icsData);
+            if (!response.ok) throw new Error("Failed to fetch calendar feed");
+            const icsData = await response.text();
+
+            events = parseICS(icsData);
+            setCachedEvents(events);
+        }
+
         const now = new Date();
 
         // Filter upcoming events, sort chronologically, and display top 5
@@ -44,6 +55,37 @@ async function loadCampusGroupsEvents() {
     }
 }
 
+function getCachedEvents() {
+    try {
+        const cachedTime = localStorage.getItem(CACHE_KEY_TIME);
+        const cachedData = localStorage.getItem(CACHE_KEY_DATA);
+
+        if (!cachedTime || !cachedData) return null;
+
+        const isExpired = Date.now() - parseInt(cachedTime, 10) > CACHE_DURATION_MS;
+        if (isExpired) return null;
+
+        const parsed = JSON.parse(cachedData);
+        // Restore start properties as Date objects
+        return parsed.map(e => ({
+            ...e,
+            start: new Date(e.start)
+        }));
+    } catch (e) {
+        console.warn("Failed to read events cache:", e);
+        return null;
+    }
+}
+
+function setCachedEvents(events) {
+    try {
+        localStorage.setItem(CACHE_KEY_DATA, JSON.stringify(events));
+        localStorage.setItem(CACHE_KEY_TIME, Date.now().toString());
+    } catch (e) {
+        console.warn("Failed to write events cache:", e);
+    }
+}
+
 function parseICS(icsData) {
     const events = [];
     const blocks = icsData.split("BEGIN:VEVENT");
@@ -52,7 +94,6 @@ function parseICS(icsData) {
         const block = blocks[i].split("END:VEVENT")[0];
         const event = {};
 
-        // Updated regexes allow optional parameters (e.g. ;ENCODING=QUOTED-PRINTABLE or ;TZID=...)
         const summaryMatch = block.match(/^SUMMARY(?:;[^:]*)?:(.*)$/m);
         const locationMatch = block.match(/^LOCATION(?:;[^:]*)?:(.*)$/m);
         const descMatch = block.match(/^DESCRIPTION(?:;[^:]*)?:(.*)$/m);
