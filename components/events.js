@@ -50,7 +50,7 @@ async function loadCampusGroupsEvents() {
         container.innerHTML = `
       <p class="events-loading">
         Unable to load events automatically. View our upcoming schedule on 
-        <a href="https://campusgroups.rit.edu" target="_blank" rel="noopener">CampusGroups</a>.
+        <a href="https://campusgroups.rit.edu/feeds?type=club&type_id=16190&tab=events" target="_blank" rel="noopener">CampusGroups</a>.
       </p>`;
     }
 }
