@@ -1,32 +1,44 @@
 const CACHE_KEY_DATA = "saga_events_data";
 const CACHE_KEY_TIME = "saga_events_timestamp";
-const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour in milliseconds
+const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour
 
 async function loadCampusGroupsEvents() {
     const ICAL_URL = "/api/events.ics";
     const container = document.getElementById("events-feed");
+    if (!container) return;
+
+    // data-limit attribute so the main page / events.html display different numbers of events
+    let limit = 1;
+    if (container.dataset.limit) {
+        limit = parseInt(container.dataset.limit, 10);
+    } else if (window.location.pathname.includes("events")) {
+        limit = 5;
+    }
 
     try {
         let events = getCachedEvents();
 
         if (!events) {
-            // Cache expired or missing -> fetch fresh data from network
             const response = await fetch(ICAL_URL);
+            if (!response.ok) throw new Error(`HTTP ${response.status} fetching events`);
 
-            if (!response.ok) throw new Error("Failed to fetch calendar feed");
             const icsData = await response.text();
+            if (!icsData.includes("BEGIN:VCALENDAR")) {
+                throw new Error("Endpoint did not return valid iCal data");
+            }
 
             events = parseICS(icsData);
-            setCachedEvents(events);
+            if (events.length > 0) {
+                setCachedEvents(events);
+            }
         }
 
         const now = new Date();
 
-        // Filter upcoming events, sort chronologically, and display top 5
         const upcoming = events
             .filter(event => event.start >= now)
             .sort((a, b) => a.start - b.start)
-            .slice(0, 5);
+            .slice(0, limit);
 
         if (upcoming.length === 0) {
             container.innerHTML = `<p class="events-loading">No upcoming events scheduled right now. Check back soon!</p>`;
@@ -34,23 +46,25 @@ async function loadCampusGroupsEvents() {
         }
 
         container.innerHTML = upcoming.map(event => `
-      <div class="event-card">
-        <h3 class="event-title">${escapeHtml(event.summary)}</h3>
-        <div class="event-meta">
-          <span class="event-date">📅 ${formatDate(event.start)}</span>
-          ${event.location ? `<span class="event-location">📍 ${escapeHtml(event.location)}</span>` : ''}
-        </div>
-        ${event.description ? `<p class="event-desc">${escapeHtml(event.description)}</p>` : ''}
-      </div>
-    `).join('');
+          <div class="event-card">
+            <h3 class="event-title">${escapeHtml(event.summary)}</h3>
+            <div class="event-meta">
+              <span class="event-date">📅 ${formatDate(event.start)}</span>
+              ${event.location ? `<span class="event-location">📍 ${escapeHtml(event.location)}</span>` : ''}
+            </div>
+            ${event.description ? `<p class="event-desc">${escapeHtml(event.description)}</p>` : ''}
+          </div>
+        `).join('');
 
     } catch (err) {
         console.error("Error loading CampusGroups events:", err);
+        clearCachedEvents();
+
         container.innerHTML = `
-      <p class="events-loading">
-        Unable to load events automatically. View our upcoming schedule on 
-        <a href="https://campusgroups.rit.edu/feeds?type=club&type_id=16190&tab=events" target="_blank" rel="noopener">CampusGroups</a>.
-      </p>`;
+          <p class="events-loading">
+            Unable to load events automatically. View our upcoming schedule on 
+            <a href="https://campusgroups.rit.edu/feeds?type=club&type_id=16190&tab=events" target="_blank" rel="noopener">CampusGroups</a>.
+          </p>`;
     }
 }
 
@@ -65,7 +79,8 @@ function getCachedEvents() {
         if (isExpired) return null;
 
         const parsed = JSON.parse(cachedData);
-        // Restore start properties as Date objects
+        if (!Array.isArray(parsed) || parsed.length === 0) return null;
+
         return parsed.map(e => ({
             ...e,
             start: new Date(e.start)
@@ -83,6 +98,11 @@ function setCachedEvents(events) {
     } catch (e) {
         console.warn("Failed to write events cache:", e);
     }
+}
+
+function clearCachedEvents() {
+    localStorage.removeItem(CACHE_KEY_DATA);
+    localStorage.removeItem(CACHE_KEY_TIME);
 }
 
 function parseICS(icsData) {
