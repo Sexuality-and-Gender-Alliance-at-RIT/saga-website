@@ -356,3 +356,57 @@ blockquote p:last-child {
     opacity: 0.85;
     user-select: none;
 }
+
+/* Event Cards Container */
+.events-container {
+    background: rgba(10, 10, 10, 0.5);
+    border: 1px solid rgba(247, 105, 2, 0.3);
+    padding: 16px;
+    border-radius: 8px;
+    margin: 1.2rem 0;
+}
+
+.event-card {
+    background: rgba(20, 20, 20, 0.7);
+    border: 1px solid rgba(247, 105, 2, 0.25);
+    border-left: 4px solid #F76902;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.event-card:last-child {
+    margin-bottom: 0;
+}
+
+.event-card:hover {
+    transform: translateX(4px);
+    border-color: rgba(247, 105, 2, 0.6);
+}
+
+.event-title {
+    margin: 0 0 6px 0;
+    font-size: 1.1rem;
+    color: #ffffff;
+    border-bottom: none;
+    padding-bottom: 0;
+    text-shadow: none;
+}
+
+.event-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 0.88rem;
+    color: #D0D3D4;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.event-desc {
+    font-size: 0.86rem;
+    color: #a0a0a0;
+    margin: 6px 0 0 0;
+    white-space: pre-line;
+    line-height: 1.5;
+}
