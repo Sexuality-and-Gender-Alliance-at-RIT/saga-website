@@ -3,7 +3,7 @@ const CACHE_KEY_TIME = "saga_events_timestamp";
 const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour in milliseconds
 
 async function loadCampusGroupsEvents() {
-    const ICAL_URL = "const ICAL_URL = \"/api/events.ics\";";
+    const ICAL_URL = "/api/events.ics";
     const container = document.getElementById("events-feed");
 
     try {
