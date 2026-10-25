@@ -6,7 +6,7 @@ class Navbar extends HTMLElement {
         this.innerHTML = `
       <nav class="navbar">
         <div class="nav-container">
-          <a href="/index.html" class="logo">Meow for headpats</a>
+          <a href="/index.html" class="logo">You belong here</a>
 
           <ul class="nav-links">
             <li><a href="/index.html" ${currentPath.endsWith('index.html') || currentPath === '/' ? 'aria-current="page" class="active"' : ''}>Home</a></li>
