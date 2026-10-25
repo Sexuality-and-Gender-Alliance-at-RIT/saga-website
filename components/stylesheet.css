@@ -224,6 +224,7 @@ blockquote p:last-child {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    text-decoration: none;
 }
 
 .logo {
@@ -258,9 +259,9 @@ blockquote p:last-child {
 
 /* Animations */
 @keyframes brandShift {
-    0% { background-position: 0% 50%; }
+    0% { background-position: 0 50%; }
     50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    100% { background-position: 0 50%; }
 }
 
 @keyframes orangePulse {
