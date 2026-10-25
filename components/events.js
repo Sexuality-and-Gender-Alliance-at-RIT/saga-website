@@ -1,30 +1,29 @@
- async function loadCampusGroupsEvents() {
+async function loadCampusGroupsEvents() {
     const ICAL_URL = "https://campusgroups.rit.edu/ics?uid=88ccd43f-8ad7-11f1-b16f-0affe24071ff&type=group&eid=eaceb4368ac24a017ae164d6753e18cd";
     const container = document.getElementById("events-feed");
 
     try {
-    // Allorigins CORS proxy prevents the browser from blocking requests to campusgroups.rit.edu
-    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(ICAL_URL)}`;
-    const response = await fetch(proxyUrl);
+        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(ICAL_URL)}`;
+        const response = await fetch(proxyUrl);
 
-    if (!response.ok) throw new Error("Failed to fetch calendar feed");
-    const icsData = await response.text();
+        if (!response.ok) throw new Error("Failed to fetch calendar feed");
+        const icsData = await response.text();
 
-    const events = parseICS(icsData);
-    const now = new Date();
+        const events = parseICS(icsData);
+        const now = new Date();
 
-    // Filter out past events, sort chronologically, and take the next 5
-    const upcoming = events
-    .filter(event => event.start >= now)
-    .sort((a, b) => a.start - b.start)
-    .slice(0, 5);
+        // Filter upcoming events, sort chronologically, and display top 5
+        const upcoming = events
+            .filter(event => event.start >= now)
+            .sort((a, b) => a.start - b.start)
+            .slice(0, 5);
 
-    if (upcoming.length === 0) {
-    container.innerHTML = `<p class="events-loading">No upcoming events scheduled right now. Check back soon!</p>`;
-    return;
-}
+        if (upcoming.length === 0) {
+            container.innerHTML = `<p class="events-loading">No upcoming events scheduled right now. Check back soon!</p>`;
+            return;
+        }
 
-    container.innerHTML = upcoming.map(event => `
+        container.innerHTML = upcoming.map(event => `
       <div class="event-card">
         <h3 class="event-title">${escapeHtml(event.summary)}</h3>
         <div class="event-meta">
@@ -35,80 +34,86 @@
       </div>
     `).join('');
 
-} catch (err) {
-    console.error("Error loading CampusGroups events:", err);
-    container.innerHTML = `
+    } catch (err) {
+        console.error("Error loading CampusGroups events:", err);
+        container.innerHTML = `
       <p class="events-loading">
         Unable to load events automatically. View our upcoming schedule on 
         <a href="https://campusgroups.rit.edu" target="_blank" rel="noopener">CampusGroups</a>.
       </p>`;
-}
+    }
 }
 
-    // Client-side iCal parser
-    function parseICS(icsData) {
+function parseICS(icsData) {
     const events = [];
     const blocks = icsData.split("BEGIN:VEVENT");
 
     for (let i = 1; i < blocks.length; i++) {
-    const block = blocks[i].split("END:VEVENT")[0];
-    const event = {};
+        const block = blocks[i].split("END:VEVENT")[0];
+        const event = {};
 
-    const summaryMatch = block.match(/^SUMMARY:(.*)$/m);
-    const locationMatch = block.match(/^LOCATION:(.*)$/m);
-    const descMatch = block.match(/^DESCRIPTION:(.*)$/m);
-    const dtStartMatch = block.match(/^DTSTART(?:;[^:]*)?:(.*)$/m);
+        // Updated regexes allow optional parameters (e.g. ;ENCODING=QUOTED-PRINTABLE or ;TZID=...)
+        const summaryMatch = block.match(/^SUMMARY(?:;[^:]*)?:(.*)$/m);
+        const locationMatch = block.match(/^LOCATION(?:;[^:]*)?:(.*)$/m);
+        const descMatch = block.match(/^DESCRIPTION(?:;[^:]*)?:(.*)$/m);
+        const dtStartMatch = block.match(/^DTSTART(?:;[^:]*)?:(.*)$/m);
 
-    if (summaryMatch) event.summary = cleanIcsText(summaryMatch[1]);
-    if (locationMatch) event.location = cleanIcsText(locationMatch[1]);
-    if (descMatch) event.description = cleanIcsText(descMatch[1]);
+        if (summaryMatch) event.summary = cleanIcsText(summaryMatch[1]);
+        if (locationMatch) event.location = cleanIcsText(locationMatch[1]);
+        if (descMatch) event.description = cleanIcsText(descMatch[1]);
 
-    if (dtStartMatch) {
-    event.start = parseIcsDate(dtStartMatch[1].trim());
-}
+        if (dtStartMatch) {
+            event.start = parseIcsDate(dtStartMatch[1].trim());
+        }
 
-    if (event.summary && event.start) {
-    events.push(event);
-}
-}
+        if (event.summary && event.start) {
+            events.push(event);
+        }
+    }
     return events;
 }
 
-    function parseIcsDate(icsDateStr) {
+function parseIcsDate(icsDateStr) {
     const y = icsDateStr.substring(0, 4);
-    const m = parseInt(icsDateStr.substring(4, 6)) - 1;
+    const m = parseInt(icsDateStr.substring(4, 6), 10) - 1;
     const d = icsDateStr.substring(6, 8);
 
     if (icsDateStr.includes("T")) {
-    const hh = icsDateStr.substring(9, 11);
-    const mm = icsDateStr.substring(11, 13);
-    const ss = icsDateStr.substring(13, 15);
-    if (icsDateStr.endsWith("Z")) {
-    return new Date(Date.UTC(y, m, d, hh, mm, ss));
-}
-    return new Date(y, m, d, hh, mm, ss);
-}
+        const hh = icsDateStr.substring(9, 11);
+        const mm = icsDateStr.substring(11, 13);
+        const ss = icsDateStr.substring(13, 15);
+        if (icsDateStr.endsWith("Z")) {
+            return new Date(Date.UTC(y, m, d, hh, mm, ss));
+        }
+        return new Date(y, m, d, hh, mm, ss);
+    }
     return new Date(y, m, d);
 }
 
-    function cleanIcsText(text) {
-    return text.trim().replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\n/g, '\n');
+function cleanIcsText(text) {
+    return text
+        .trim()
+        .replace(/\\,/g, ',')
+        .replace(/\\;/g, ';')
+        .replace(/\\n/g, '\n')
+        .replace(/=0A/g, '\n')
+        .replace(/=20/g, ' ');
 }
 
-    function formatDate(date) {
+function formatDate(date) {
     return date.toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit'
-});
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+    });
 }
 
-    function escapeHtml(str) {
+function escapeHtml(str) {
     return str.replace(/[&<>'"]/g,
-    tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
     );
 }
 
-    document.addEventListener("DOMContentLoaded", loadCampusGroupsEvents);
+document.addEventListener("DOMContentLoaded", loadCampusGroupsEvents);
