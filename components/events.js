@@ -3,7 +3,7 @@ const CACHE_KEY_TIME = "saga_events_timestamp";
 const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour in milliseconds
 
 async function loadCampusGroupsEvents() {
-    const ICAL_URL = "https://campusgroups.rit.edu/ics?uid=88ccd43f-8ad7-11f1-b16f-0affe24071ff&type=group&eid=eaceb4368ac24a017ae164d6753e18cd";
+    const ICAL_URL = "const ICAL_URL = \"/api/events.ics\";";
     const container = document.getElementById("events-feed");
 
     try {
@@ -11,8 +11,7 @@ async function loadCampusGroupsEvents() {
 
         if (!events) {
             // Cache expired or missing -> fetch fresh data from network
-            const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(ICAL_URL)}`;
-            const response = await fetch(proxyUrl);
+            const response = await fetch(ICAL_URL);
 
             if (!response.ok) throw new Error("Failed to fetch calendar feed");
             const icsData = await response.text();
