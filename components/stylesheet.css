@@ -176,15 +176,14 @@ li {
 
 a {
     color: var(--rit-orange);
-    text-decoration: underline;
     font-weight: 500;
     transition: color 0.15s ease;
 }
-
+/*
 a:hover {
     color: var(--rit-black);
     text-shadow: none;
-}
+}*/
 
 img {
     max-width: 100%;
