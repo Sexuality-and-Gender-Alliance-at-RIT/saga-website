@@ -17,7 +17,7 @@ services:
       - .:/repo
       - /var/run/docker.sock:/var/run/docker.sock
     command: |
-      apk add --no-cache docker-cli docker-cli-compose &&
+      apk add --no-cache docker-cli docker-cli-compose
       while true; do
         BEFORE=$(git rev-parse HEAD)
         git pull --ff-only && AFTER=$(git rev-parse HEAD)
