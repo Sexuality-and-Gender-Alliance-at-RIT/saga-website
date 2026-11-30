@@ -1,9 +1,9 @@
 :root {
-    /* Primary Brand Colors */
+    /* Primary RIT Colors */
     --rit-orange: #F76902;
     --rit-white: #FFFFFF;
 
-    /* Secondary Palette Neutrals */
+    /* Secondary Neutrals */
     --rit-black: #000000;
     --rit-pms-427c: #D0D3D4;
     --rit-pms-429c: #A2AAAD;
@@ -11,7 +11,7 @@
     --rit-warm-gray-1: #D7D2CB;
     --rit-warm-gray-5: #ACA39A;
 
-    /* Layout & Utility Mappings */
+    /* Layout & Utility Colors */
     --bg-main: #FFFFFF;
     --bg-card: #FFFFFF;
     --bg-subtle: #D7D2CB;
@@ -110,13 +110,13 @@ body {
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
-/* Reset heavy retro effects & overlays */
+/* I want to say this is to strip old effects from the CSS I ripped this from? */
 .page::before,
 .page::after {
     display: none;
 }
 
-/* HEADER BRANDING */
+/* HEADER */
 .header-brand {
     text-align: center;
     margin-bottom: 2.5rem;
