@@ -5,7 +5,7 @@ services:
       dockerfile: dockerfile
     container_name: saga-website
     ports:
-      - "8080:80"
+      - "8089:80"
     restart: unless-stopped
 
   sweb-git-sync:
