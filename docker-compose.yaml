@@ -1,8 +1,10 @@
+name: saga-website
+
 services:
   sagaweb:
     build:
       context: .
-      dockerfile: dockerfile
+      dockerfile: Dockerfile
     container_name: saga-website
     ports:
       - "8089:80"
@@ -20,10 +22,12 @@ services:
       apk add --no-cache docker-cli docker-cli-compose
       while true; do
         BEFORE=$(git rev-parse HEAD)
-        git pull --ff-only && AFTER=$(git rev-parse HEAD)
-        if [ "$BEFORE" != "$AFTER" ]; then
-          echo "New commit ($AFTER). Rebuilding..."
-          docker compose up -d --build
+        if git pull --ff-only; then
+          AFTER=$(git rev-parse HEAD)
+          if [ "$BEFORE" != "$AFTER" ]; then
+            echo "New commit ($AFTER). Rebuilding sagaweb..."
+            docker compose -p saga-website up -d --build --no-deps sagaweb
+          fi
         fi
         sleep 300
       done
