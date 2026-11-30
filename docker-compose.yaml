@@ -1,0 +1,9 @@
+services:
+  sagaweb:
+    build:
+      context: .
+      dockerfile: dockerfile
+    container_name: saga-website
+    ports:
+      - "8080:80"
+    restart: unless-stopped
