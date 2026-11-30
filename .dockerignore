@@ -5,4 +5,3 @@
 LICENSE
 docker-compose.yaml
 dockerfile
-nginx.conf
