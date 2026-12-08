@@ -1,11 +1,21 @@
-name: saga-website
-
 services:
-  sagaweb:
-    build:
-      context: .
-      dockerfile: Dockerfile
+  website:
+    image: ghcr.io/sexuality-and-gender-alliance-at-rit/saga-website:latest
     container_name: saga-website
-    ports:
-      - "8080:80"
     restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    networks:
+      - proxy
+
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --label-enable --cleanup --interval 300
+
+networks:
+  proxy:
+    external: true
